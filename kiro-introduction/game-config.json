@@ -1,0 +1,105 @@
+{
+  "_comment": "Flappy Kiro — Physics & Game Parameters. All per-second values assume 60fps. Per-tick equivalents shown for reference.",
+  "_units": "px/s² for acceleration, px/s for velocity/speed, px for distances",
+
+  "canvas": {
+    "width": 480,
+    "height": 640,
+    "aspectRatio": "3:4"
+  },
+
+  "physics": {
+    "_note": "Per-second values are authoritative. Per-tick = per-second / 60 (velocity) or per-second / 3600 (acceleration).",
+    "gravity_px_s2": 800,
+    "gravity_px_tick2": 0.222,
+    "jumpVelocity_px_s": -300,
+    "jumpVelocity_px_tick": -5.0,
+    "terminalVelocity_px_s": 720,
+    "terminalVelocity_px_tick": 12.0
+  },
+
+  "ghosty": {
+    "spriteWidth_px": 32,
+    "spriteHeight_px": 32,
+    "hitboxRadius_px": 12,
+    "hitboxInset_px": 4,
+    "fixedX_px": 100,
+    "startY_px": 280,
+    "maxTiltUp_deg": -25,
+    "maxTiltDown_deg": 70
+  },
+
+  "pipes": {
+    "width_px": 60,
+    "gapSize_px": 140,
+    "gapMinY_px": 80,
+    "gapMaxY_px": 380,
+    "wallSpacing_px": 350,
+    "baseSpeed_px_s": 120,
+    "baseSpeed_px_tick": 2.0,
+    "maxSpeed_px_s": 480,
+    "maxSpeed_px_tick": 8.0,
+    "minSpawnInterval_px": 160
+  },
+
+  "difficulty": {
+    "scoreStep": 10,
+    "speedIncrement_px_s": 30,
+    "speedIncrement_px_tick": 0.5,
+    "spawnIntervalDecrement_px": 20
+  },
+
+  "ground": {
+    "height_px": 64
+  },
+
+  "parallaxClouds": [
+    { "layer": "background", "alpha": 0.35, "speed_px_s": 24, "speed_px_tick": 0.4 },
+    { "layer": "foreground", "alpha": 0.65, "speed_px_s": 54, "speed_px_tick": 0.9 }
+  ],
+
+  "audio": {
+    "flapSound": {
+      "file": "assets/jump.wav",
+      "duration_s": 0.1,
+      "description": "Short whoosh — plays on every flap during PLAYING state"
+    },
+    "scoreSound": {
+      "file": null,
+      "duration_s": 0.2,
+      "description": "Pleasant chime — plays when Ghosty passes a pipe pair (not yet in assets)"
+    },
+    "collisionSound": {
+      "file": "assets/game_over.wav",
+      "duration_s": 0.3,
+      "description": "Soft thud — plays once on collision / game over"
+    }
+  },
+
+  "ui": {
+    "font": "Press Start 2P",
+    "fontFallback": "monospace",
+    "fontSizeLarge_px": 24,
+    "fontSizeMedium_px": 16,
+    "fontSizeSmall_px": 10,
+    "overlayBackground": "rgba(0,0,0,0.55)"
+  },
+
+  "colors": {
+    "sky": "#5c94fc",
+    "pipe": "#74b849",
+    "pipeDark": "#4a7a2e",
+    "ground": "#ded895",
+    "groundDark": "#bfb76b",
+    "scoreText": "#ffffff"
+  },
+
+  "crt": {
+    "scanlineAlpha": 0.08,
+    "scanlineSpacing_px": 4
+  },
+
+  "storage": {
+    "highScoreKey": "flappyKiro_highScore"
+  }
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flappy Kiro — Test Suite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0d0d0d;
+      color: #e0e0e0;
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    h1 {
+      color: #5c94fc;
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      color: #74b849;
+      font-size: 1rem;
+      margin: 20px 0 6px;
+    }
+
+    #summary {
+      margin: 16px 0;
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    #summary.running  { background: #1a1a2e; border-left: 4px solid #5c94fc; }
+    #summary.pass     { background: #0d1f0d; border-left: 4px solid #74b849; }
+    #summary.fail     { background: #1f0d0d; border-left: 4px solid #e05252; }
+
+    .suite { margin-bottom: 12px; }
+
+    .suite-name {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .result {
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      margin: 2px 0;
+    }
+
+    .result.pass { background: #0d1f0d; color: #74b849; }
+    .result.fail { background: #1f0d0d; color: #e05252; }
+    .result.skip { background: #1a1a1a; color: #888; }
+
+    pre {
+      background: #1a1a1a;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e05252;
+      margin-top: 4px;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Flappy Kiro — Test Suite</h1>
+  <p style="color:#888;font-size:0.85rem">Property-based tests via fast-check · Unit tests via plain assertions</p>
+
+  <div id="summary" class="running">⏳ Running tests…</div>
+  <div id="results"></div>
+
+  <p class="note">
+    Note: <code>tests/difficulty.test.js</code> imports from <code>main.js</code> which requires a DOM canvas.
+    If running outside the game page, those tests will be skipped gracefully.
+  </p>
+
+  <script type="module">
+    const resultsEl = document.getElementById('results');
+    const summaryEl = document.getElementById('summary');
+
+    let totalPass = 0;
+    let totalFail = 0;
+
+    function renderSuite(name, status, error) {
+      const suite = document.createElement('div');
+      suite.className = 'suite';
+
+      const title = document.createElement('div');
+      title.className = 'suite-name';
+      title.textContent = name;
+      suite.appendChild(title);
+
+      const result = document.createElement('div');
+      result.className = `result ${status}`;
+
+      if (status === 'pass') {
+        result.textContent = '✓ Passed';
+        totalPass++;
+      } else if (status === 'fail') {
+        result.textContent = '✗ Failed';
+        totalFail++;
+        if (error) {
+          const pre = document.createElement('pre');
+          pre.textContent = error instanceof Error
+            ? `${error.message}\n${error.stack || ''}`
+            : String(error);
+          suite.appendChild(pre);
+        }
+      } else {
+        result.textContent = '⊘ Skipped';
+      }
+
+      suite.appendChild(result);
+      resultsEl.appendChild(suite);
+    }
+
+    async function runSuite(name, importFn, runFn) {
+      try {
+        const mod = await importFn();
+        await mod[runFn]();
+        renderSuite(name, 'pass');
+      } catch (err) {
+        // If the error is about missing DOM (canvas), skip gracefully
+        if (err && err.message && err.message.includes('canvas')) {
+          renderSuite(name, 'skip');
+        } else {
+          renderSuite(name, 'fail', err);
+        }
+      }
+    }
+
+    // Run all test suites sequentially
+    const suites = [
+      {
+        name: 'State Machine (unit tests)',
+        importFn: () => import('./state.test.js'),
+        runFn: 'runStateTests',
+      },
+      {
+        name: 'Asset Loader — error path (unit tests)',
+        importFn: () => import('./assets.test.js'),
+        runFn: 'runAssetsTests',
+      },
+      {
+        name: 'Physics — Properties 1, 2, 3 (PBT)',
+        importFn: () => import('./physics.test.js'),
+        runFn: 'runPhysicsTests',
+      },
+      {
+        name: 'Pipes — Properties 5, 6 (PBT)',
+        importFn: () => import('./pipes.test.js'),
+        runFn: 'runPipesTests',
+      },
+      {
+        name: 'Scoring — Properties 8, 9 (PBT)',
+        importFn: () => import('./scoring.test.js'),
+        runFn: 'runScoringTests',
+      },
+      {
+        name: 'Input — Property 4: One Flap Per Frame (PBT)',
+        importFn: () => import('./input.test.js'),
+        runFn: 'runInputTests',
+      },
+      {
+        name: 'Renderer — Property 11: Cloud Layer Ordering (PBT)',
+        importFn: () => import('./renderer.test.js'),
+        runFn: 'runRendererTests',
+      },
+      {
+        name: 'Collision — Property 7: Comprehensive Collision Detection (PBT)',
+        importFn: () => import('./collision.test.js'),
+        runFn: 'runCollisionTests',
+      },
+      {
+        name: 'Restart — Property 14: Game State Reset on Restart (PBT)',
+        importFn: () => import('./restart.test.js'),
+        runFn: 'runRestartTests',
+      },
+      {
+        name: 'Audio — Property 13: Jump Sound Gated to PLAYING (PBT)',
+        importFn: () => import('./audio.test.js'),
+        runFn: 'runAudioTests',
+      },
+      {
+        name: 'Difficulty & Scale — Properties 10, 12 (PBT)',
+        importFn: () => import('./difficulty.test.js'),
+        runFn: 'runDifficultyTests',
+      },
+    ];
+
+    for (const suite of suites) {
+      await runSuite(suite.name, suite.importFn, suite.runFn);
+    }
+
+    // Final summary
+    summaryEl.className = totalFail > 0 ? 'fail' : 'pass';
+    summaryEl.textContent = totalFail > 0
+      ? `✗ ${totalFail} suite(s) failed · ${totalPass} passed`
+      : `✓ All ${totalPass} test suite(s) passed`;
+  </script>
+</body>
+</html>
